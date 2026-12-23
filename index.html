@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>천연고무 원가 계산기</title>
+<style>
+*{box-sizing:border-box}body{background:#eef3ef;color:#163f38;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:610px;margin:auto;padding:28px 16px}small{letter-spacing:2px;font-weight:bold;color:#197466}h1{font-size:25px;margin:4px 0 18px}section,form{padding:20px;border-radius:18px;background:white;margin-bottom:16px}section{background:#104841;color:white}strong{display:block;font-size:30px;color:#bbefbd;margin:4px 0 12px}div{display:grid;grid-template-columns:1fr 1fr;gap:16px}label,footer{font-size:14px}input,select,button{font:inherit;font-size:16px;padding:10px;border:1px solid #becfc9;border-radius:9px;background:#f8faf8;color:inherit;width:100%;margin-top:6px;min-width:0}label{min-width:0}button{cursor:pointer;margin-top:18px}footer{color:#506963} @media(max-width:370px){div{grid-template-columns:1fr}}
+</style>
+<main><small>RUBBER · COST</small><h1>천연고무 원가 계산기</h1>
+<section aria-live="polite">건고무 1kg당 예상 원가<strong id="cost"></strong><span id="detail"></span></section>
+<form><div>
+<label>계산 통화<select id="unit"><option value="IDR">인니 루피아</option><option value="KHR">캄보디아 리엘</option></select></label>
+<label>습고무 매입가 / kg<input type="number" id="price" value="21000"></label>
+<label>입고 중량 (kg)<input type="number" id="qty" value="1000"></label>
+<label>수분 함량 (%)<input type="number" id="water" value="30"></label>
+<label>총 운송비<input type="number" id="ship" value="0"></label>
+<label>건고무 가공비 / kg<input type="number" id="processFee" value="0"></label>
+</div><button type="reset">예시 값으로 초기화</button></form>
+<footer>모든 금액은 선택한 통화로 입력하세요. 통화를 바꾸면 금액이 지워지며 자동 환산되지 않습니다.<p>예상 건고무량은 입고 중량에서 수분만 뺀 값입니다. 이물질과 공정 손실은 반영하지 않아 실제 원가와 차이가 날 수 있습니다.</p>원가 = (총 매입비 + 총 운송비) ÷ 예상 건고무량 + kg당 가공비</footer></main>
+<script>
+const el=id=>document.getElementById(id),form=document.querySelector('form'),fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:2});
+function calculate(){
+const [p,q,w,s,f]=[...form.querySelectorAll('input')].map(i=>i.valueAsNumber);
+const d=q*(1-w/100),c=(p*q+s)/d+f;
+if(![p,q,w,s,f,d,c].every(x=>Number.isFinite(x)&&x>=0)||!d){
+el('cost').textContent='—';el('detail').textContent='모든 칸에 0 이상을 입력하세요. 중량은 0보다 크게, 수분은 100% 미만으로 입력하세요.';return}
+el('cost').textContent=el('unit').value+' '+fmt(c);
+el('detail').textContent='예상 건고무량 '+fmt(d)+' kg · 원료비 '+fmt(p*q/d)+' '+el('unit').value+'/kg'}
+el('unit').onchange=()=>{for(const id of ['price','ship','processFee'])el(id).value='';calculate()};
+form.oninput=calculate;form.onreset=()=>setTimeout(calculate);calculate()
+</script></html>
